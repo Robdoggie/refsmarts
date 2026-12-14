@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="RefSmarts">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>RefSmarts V1.1</title>
+<title>RefSmarts V1.3</title>
 <style>
 .t-182r{--d:#1a3a5c;--m:#1e5799;--b:#2e86de;--l:#d6e8f7;--p:#f0f7ff;--g:#c8daea;--tx:#4a6380}
 .t-dakota{--d:#1e4d2b;--m:#2d7a3f;--b:#3fa854;--l:#d8efde;--p:#f2faf4;--g:#c5e0cd;--tx:#4a6b52}
@@ -23,18 +23,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
 .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border-radius:20px;padding:4px 11px 4px 8px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .badge svg{width:14px;height:14px}
 .badge i{font-style:normal;opacity:.7;font-weight:700;letter-spacing:.06em;margin-left:2px}
-.hdr .sub{font-size:12px;opacity:.75;margin-top:6px;letter-spacing:.04em}
+.hdr .sub{display:flex;flex-direction:column;margin-top:7px;line-height:1.4}.hdr .sub b{font-size:13px;letter-spacing:.16em}.hdr .sub span{font-size:12px;opacity:.8;letter-spacing:.04em}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.tab{border:0;border-radius:12px;background:#fff;color:#888;padding:9px 4px;font:700 13px inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 1px 4px rgba(0,0,0,.07);cursor:pointer}
-.tab small{font-size:9.5px;font-weight:600;opacity:.7;letter-spacing:.08em}
-.tab.on{color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.18)}
-.tab[data-ac=182r].on{background:linear-gradient(135deg,#1e5799,#2e86de)}
-.tab[data-ac=dakota].on{background:linear-gradient(135deg,#2d7a3f,#3fa854)}
-.tab[data-ac=172s].on{background:linear-gradient(135deg,#8a4226,#b8633c)}
+.tab{--c1:#1e5799;--c2:#2e86de;border:2px solid var(--c1);border-radius:12px;background:#fff;color:var(--c1);padding:9px 4px;font-family:inherit;font-size:15px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 1px 4px rgba(0,0,0,.07);cursor:pointer}
+.tab[data-ac="dakota"]{--c1:#2d7a3f;--c2:#3fa854}
+.tab[data-ac="172s"]{--c1:#8a4226;--c2:#b8633c}
+.tab small{font-size:10px;font-weight:700;opacity:.85;letter-spacing:.08em}
+.tab.on{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.28)}
+.tab.on small{opacity:.95}
 .card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.08);overflow:hidden;margin-bottom:12px}
 .ctop{background:linear-gradient(135deg,var(--d),var(--m));color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:baseline}
 .ctop b{font-size:15px}.ctop span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
-.lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--m);text-align:center;padding:10px 0 0}
 .ww{position:relative;height:200px;margin:2px 16px 12px}
 .band{position:absolute;left:0;right:0;top:80px;height:40px;background:var(--l);border-radius:10px;border:1.5px solid var(--g);pointer-events:none}
 .wheel{position:relative;height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;padding:80px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;outline:0;
@@ -52,17 +51,25 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
 .row .v small{font-size:11px;font-weight:700;color:var(--tx);margin-left:4px;letter-spacing:.06em}
 .row.vr .v{color:var(--b)}
 .note{font-size:11px;color:var(--tx);text-align:center;line-height:1.5;padding:2px 8px}
+.wbar{display:flex;align-items:center;width:100%;padding:11px 16px;border:0;background:var(--l);font-family:inherit;color:var(--d);cursor:pointer;text-align:left}
+.wl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--m)}
+.wbar b{margin-left:auto;font-size:19px;font-weight:800}
+.chev{width:9px;height:9px;margin:0 2px 0 12px;border-right:2.5px solid var(--m);border-bottom:2.5px solid var(--m);transform:rotate(225deg);transition:transform .3s}
+.card.col .chev{transform:rotate(45deg);margin-top:-4px}
+.wbody{max-height:230px;overflow:hidden;transition:max-height .35s ease,opacity .25s ease}
+.card.col .wbody{max-height:0;opacity:0;visibility:hidden;transition:max-height .35s ease,opacity .25s ease,visibility 0s .35s}
+.row{min-height:60px}
 </style></head>
 <body class="t-182r">
 <div class="hdr">
- <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.8"><path d="M4 17A8 8 0 0 1 8 10.07" stroke="#ff5a5a"/><path d="M8 10.07A8 8 0 0 1 16 10.07" stroke="#3fd46a"/><path d="M16 10.07A8 8 0 0 1 20 17" stroke="#ff5a5a"/><path d="M12 17V10.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.6" fill="#fff" stroke="none"/></svg>RefSmarts<i>V1.1</i></div>
- <div class="sub">BSAA Flying Club · Reference Speeds</div>
+ <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.8"><path d="M4 17A8 8 0 0 1 8 10.07" stroke="#ff5a5a"/><path d="M8 10.07A8 8 0 0 1 16 10.07" stroke="#3fd46a"/><path d="M16 10.07A8 8 0 0 1 20 17" stroke="#ff5a5a"/><path d="M12 17V10.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.6" fill="#fff" stroke="none"/></svg>RefSmarts<i>V1.3</i></div>
+ <div class="sub"><b>BSAA</b><span>R. Harris</span></div>
 </div>
 <div class="tabs" id="tabs"></div>
-<div class="card">
+<div class="card" id="wcard">
  <div class="ctop"><b id="acName"></b><span id="acTail"></span></div>
- <div class="lbl">Weight (lb)</div>
- <div class="ww"><div class="band"></div><div class="wheel" id="wheel" tabindex="0" role="listbox" aria-label="Aircraft weight"></div></div>
+ <button class="wbar" id="wbar" type="button" aria-expanded="true" aria-controls="wbody"><span class="wl">Weight</span><b id="wsum"></b><span class="chev" aria-hidden="true"></span></button>
+ <div class="wbody" id="wbody"><div class="ww"><div class="band"></div><div class="wheel" id="wheel" tabindex="0" role="listbox" aria-label="Aircraft weight"></div></div></div>
 </div>
 <div class="card">
  <div class="rh"><span>Speeds at <b id="rw"></b></span><span>KIAS</span></div>
@@ -72,9 +79,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
 <script id="core">
 const DATA={"182r":{"vrefFull":[[2200,44],[2400,49],[2600,53],[2800,57],[3100,62]],"vrefMid":[[2200,42],[2400,48],[2600,53],[2800,58],[3100,63]],"vrefClean":[[2200,54],[2400,57],[2600,61],[2800,64],[3100,69]],"vg":[[2200,63],[2400,66],[2600,69],[2800,71],[3100,75]],"va":[[2000,88],[2600,102],[3100,111]]},"172s":{"vrefFull":[[2000,49],[2200,53],[2400,56],[2550,59]],"vrefMid":[[2000,51],[2200,56],[2400,60],[2550,63]],"vrefClean":[[2000,58],[2200,62],[2400,66],[2550,69]],"vg":[[2000,57],[2200,61],[2400,65],[2550,68]],"va":[[1900,77],[2200,91],[2550,105]]},"dakota":{"vrefFull":[[2200,62],[2400,65],[2600,68],[2800,70],[3000,73]],"vrefMid":[[2200,69],[2400,72],[2600,75],[2800,78],[3000,81]],"vrefClean":[[2200,72],[2400,76],[2600,79],[2800,82],[3000,85]],"vg":[[2200,73],[2400,76],[2600,79],[2800,82],[3000,85]],"va":[[1761,96],[2400,111],[2800,120],[3000,124]]}};
 const AC={
- "182r":{tab:"182R",tail:"N9758H",name:"Cessna 182R Skylane",max:3100,min:2200,full:"Flaps 40°",mid:"Flaps 20°"},
- "dakota":{tab:"Dakota",tail:"N2915M",name:"Piper PA-28-236 Dakota",max:3000,min:2200,full:"Flaps 40°",mid:"Flaps 20°"},
- "172s":{tab:"172S",tail:"N642SP",name:"Cessna 172S Skyhawk",max:2550,min:2000,full:"Flaps 30°",mid:"Flaps 10°"}
+ "182r":{tab:"182R",tail:"N9758H",name:"Cessna 182R Skylane",max:3100,min:2200,full:40,mid:20},
+ "dakota":{tab:"Dakota",tail:"N2915M",name:"Piper PA-28-236 Dakota",max:3000,min:2200,full:40,mid:20},
+ "172s":{tab:"172S",tail:"N642SP",name:"Cessna 172S Skyhawk",max:2550,min:2000,full:30,mid:10}
 };
 function weights(a){const l=[a.max];for(let w=a.max-50;w>=a.min;w-=50)l.push(w);return l}
 function interp(rows,w){const r=rows;if(w<=r[0][0])return r[0][1];if(w>=r[r.length-1][0])return r[r.length-1][1];
@@ -88,12 +95,14 @@ $("tabs").innerHTML=Object.keys(AC).map(k=>`<button class="tab" data-ac="${k}">$
 function render(){
  const a=AC[cur],w=list[sel[cur]],s=speeds(cur,w),f=n=>n.toLocaleString("en-US");
  $("rw").textContent=f(w)+" lb";
- const R=(cls,n,sm,k,v)=>`<div class="row ${cls}"><div><div class="n">${n}${sm?`<small>${sm}</small>`:""}</div><div class="k">${k}</div></div><div class="v">${v}<small>KT</small></div></div>`;
- $("out").innerHTML=R("vr","Vref","","Full flaps · "+a.full,s.vrefFull)+R("vr","Vref","","Middle flaps · "+a.mid,s.vrefMid)+R("vr","Vref","","Clean · Flaps 0°",s.vrefClean)
-  +R("","Vg","","Best glide · clean",s.vg)+R("","Va","","Maneuvering",s.va);
+ $("wsum").textContent=(sel[cur]===0?"Max ":"")+f(w)+" lb";
+ const R=(cls,n,k,v)=>`<div class="row ${cls}"><div><div class="n">${n}</div>${k?`<div class="k">${k}</div>`:""}</div><div class="v">${v}<small>KT</small></div></div>`;
+ $("out").innerHTML=R("vr","Vref "+a.full+"°","",s.vrefFull)+R("vr","Vref "+a.mid+"°","",s.vrefMid)+R("vr","Vref 0°","",s.vrefClean)
+  +R("","Vg","Best glide · clean",s.vg)+R("","Va","Maneuvering",s.va);
 }
 function mark(){[...wheel.children].forEach((e,i)=>e.classList.toggle("s",i===sel[cur]))}
 function load(k,anim){
+ clearTimeout(ct);userMove=false;setCol(false);
  cur=k;const a=AC[k];list=weights(a);document.body.className="t-"+k;
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.ac===k));
  $("acName").textContent=a.name;$("acTail").textContent=a.tail;
@@ -102,10 +111,17 @@ function load(k,anim){
  requestAnimationFrame(()=>{wheel.style.scrollSnapType="";});
  mark();render();
 }
+const card=$("wcard");let ct=0,userMove=false;
+function setCol(c){card.classList.toggle("col",c);$("wbar").setAttribute("aria-expanded",String(!c))}
+function arm(){clearTimeout(ct);if(userMove)ct=setTimeout(()=>{setCol(true);userMove=false},1000)}
+function hold(){userMove=true;clearTimeout(ct)}
+["touchstart","pointerdown","wheel","keydown"].forEach(ev=>wheel.addEventListener(ev,hold,{passive:true}));
+["touchend","pointerup"].forEach(ev=>wheel.addEventListener(ev,arm,{passive:true}));
+$("wbar").addEventListener("click",()=>{userMove=false;clearTimeout(ct);setCol(!card.classList.contains("col"))});
 let tick=0;
 wheel.addEventListener("scroll",()=>{if(tick)return;tick=requestAnimationFrame(()=>{tick=0;
  const i=Math.max(0,Math.min(list.length-1,Math.round(wheel.scrollTop/ITEM)));
- if(i!==sel[cur]){sel[cur]=i;mark();render()}})},{passive:true});
+ if(i!==sel[cur]){sel[cur]=i;mark();render()}arm()})},{passive:true});
 wheel.addEventListener("click",e=>{const t=e.target.closest(".it");if(t)wheel.scrollTo({top:t.dataset.i*ITEM,behavior:"smooth"})});
 wheel.addEventListener("keydown",e=>{const d=e.key==="ArrowDown"?1:e.key==="ArrowUp"?-1:0;if(d){e.preventDefault();wheel.scrollTo({top:Math.max(0,Math.min(list.length-1,sel[cur]+d))*ITEM,behavior:"smooth"})}});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)load(b.dataset.ac)});
