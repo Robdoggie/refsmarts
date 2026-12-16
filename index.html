@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="RefSmarts">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>RefSmarts V1.5</title>
+<title>RefSmarts V1.6</title>
 <style>
 .t-182r{--d:#1a3a5c;--m:#1e5799;--b:#2e86de;--l:#d6e8f7;--p:#f0f7ff;--g:#c8daea;--tx:#4a6380}
 .t-dakota{--d:#1e4d2b;--m:#2d7a3f;--b:#3fa854;--l:#d8efde;--p:#f2faf4;--g:#c5e0cd;--tx:#4a6b52}
@@ -68,7 +68,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
 <div class="hdr">
  <div class="hl">
   <div class="r1"><span class="ttl">RefSmarts</span><b class="bs">BSAA</b></div>
-  <div class="r2"><span class="ver">V1.5</span><span class="by">R. Harris</span></div>
+  <div class="r2"><span class="ver">V1.6</span><span class="by">R. Harris</span></div>
  </div>
  <svg class="gauge" viewBox="0 0 64 40" fill="none" stroke-width="7" aria-hidden="true"><path d="M6 34A26 26 0 0 1 19 11.48" stroke="#ff5a5a"/><path d="M19 11.48A26 26 0 0 1 45 11.48" stroke="#3fd46a"/><path d="M45 11.48A26 26 0 0 1 58 34" stroke="#ff5a5a"/><path d="M32 34V15" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="34" r="4.5" fill="#fff" stroke="none"/></svg>
 </div>
@@ -109,7 +109,7 @@ function render(){
 }
 function mark(){[...wheel.children].forEach((e,i)=>e.classList.toggle("s",i===sel[cur]))}
 function load(k,anim){
- clearTimeout(ct);userMove=false;setCol(false);
+ clearTimeout(ct);down=false;userMove=false;setCol(false);
  cur=k;const a=AC[k];list=weights(a);document.body.className="t-"+k;
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.ac===k));
  $("acName").textContent=a.name;$("acTail").textContent=a.tail;
@@ -120,11 +120,16 @@ function load(k,anim){
 }
 const card=$("wcard");let ct=0,userMove=false;
 function setCol(c){card.classList.toggle("col",c);$("wbar").setAttribute("aria-expanded",String(!c))}
-function arm(){clearTimeout(ct);if(userMove)ct=setTimeout(()=>{setCol(true);userMove=false},140)}
-function hold(){userMove=true;clearTimeout(ct)}
-["touchstart","pointerdown","wheel","keydown"].forEach(ev=>wheel.addEventListener(ev,hold,{passive:true}));
-["touchend","pointerup"].forEach(ev=>wheel.addEventListener(ev,arm,{passive:true}));
-$("wbar").addEventListener("click",()=>{userMove=false;clearTimeout(ct);setCol(!card.classList.contains("col"))});
+let down=false,delay=140,lastTouch=0;
+function arm(){clearTimeout(ct);if(userMove&&!down)ct=setTimeout(()=>{setCol(true);userMove=false},delay)}
+function hold(e){userMove=true;clearTimeout(ct);delay=(e&&(e.type==="wheel"||e.type==="keydown"))?450:140}
+function press(e){if(e.type==="touchstart")lastTouch=Date.now();else if(Date.now()-lastTouch<800)return;down=true;hold(e)}
+function lift(e){if(e.touches&&e.touches.length)return;down=false;arm()}
+wheel.addEventListener("touchstart",press,{passive:true});
+wheel.addEventListener("mousedown",press);
+["touchend","touchcancel","mouseup"].forEach(ev=>document.addEventListener(ev,lift,{passive:true}));
+["wheel","keydown"].forEach(ev=>wheel.addEventListener(ev,hold,{passive:true}));
+$("wbar").addEventListener("click",()=>{down=false;userMove=false;clearTimeout(ct);setCol(!card.classList.contains("col"))});
 let tick=0;
 wheel.addEventListener("scroll",()=>{if(tick)return;tick=requestAnimationFrame(()=>{tick=0;
  const i=Math.max(0,Math.min(list.length-1,Math.round(wheel.scrollTop/ITEM)));
