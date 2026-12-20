@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="RefSmarts">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>RefSmarts V1.6</title>
+<title>RefSmarts V1.7</title>
 <style>
 .t-182r{--d:#1a3a5c;--m:#1e5799;--b:#2e86de;--l:#d6e8f7;--p:#f0f7ff;--g:#c8daea;--tx:#4a6380}
 .t-dakota{--d:#1e4d2b;--m:#2d7a3f;--b:#3fa854;--l:#d8efde;--p:#f2faf4;--g:#c5e0cd;--tx:#4a6b52}
@@ -40,10 +40,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
 .ctop b{font-size:15px}.ctop span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
 .ww{position:relative;height:200px;margin:2px 16px 12px}
 .band{position:absolute;left:0;right:0;top:80px;height:40px;background:var(--l);border-radius:10px;border:1.5px solid var(--g);pointer-events:none}
-.wheel{position:relative;height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;padding:80px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;outline:0;
+.wheel{position:relative;height:200px;overflow-y:scroll;padding:80px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;outline:0;
  -webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
 .wheel::-webkit-scrollbar{display:none}
-.it{height:40px;line-height:40px;text-align:center;scroll-snap-align:center;scroll-snap-stop:always;font-size:19px;color:var(--tx);opacity:.65;cursor:pointer;transition:font-size .1s}
+.it{height:40px;line-height:40px;text-align:center;font-size:19px;color:var(--tx);opacity:.65;cursor:pointer;transition:font-size .1s}
 .it.s{font-size:23px;font-weight:700;color:var(--d);opacity:1}
 .it em{font-style:normal;font-size:.7em;font-weight:700;color:var(--b);letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
 .rh{padding:10px 16px;font-size:12px;color:var(--tx);background:var(--l);display:flex;justify-content:space-between}
@@ -68,7 +68,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
 <div class="hdr">
  <div class="hl">
   <div class="r1"><span class="ttl">RefSmarts</span><b class="bs">BSAA</b></div>
-  <div class="r2"><span class="ver">V1.6</span><span class="by">R. Harris</span></div>
+  <div class="r2"><span class="ver">V1.7</span><span class="by">R. Harris</span></div>
  </div>
  <svg class="gauge" viewBox="0 0 64 40" fill="none" stroke-width="7" aria-hidden="true"><path d="M6 34A26 26 0 0 1 19 11.48" stroke="#ff5a5a"/><path d="M19 11.48A26 26 0 0 1 45 11.48" stroke="#3fd46a"/><path d="M45 11.48A26 26 0 0 1 58 34" stroke="#ff5a5a"/><path d="M32 34V15" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="34" r="4.5" fill="#fff" stroke="none"/></svg>
 </div>
@@ -109,21 +109,23 @@ function render(){
 }
 function mark(){[...wheel.children].forEach((e,i)=>e.classList.toggle("s",i===sel[cur]))}
 function load(k,anim){
- clearTimeout(ct);down=false;userMove=false;setCol(false);
+ clearTimeout(ct);down=false;gesture=null;userMove=false;setCol(false);
  cur=k;const a=AC[k];list=weights(a);document.body.className="t-"+k;
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.ac===k));
  $("acName").textContent=a.name;$("acTail").textContent=a.tail;
  wheel.innerHTML=list.map((w,i)=>`<div class="it" role="option" data-i="${i}">${i?"":"<em>Max</em>"}${w.toLocaleString("en-US")}</div>`).join("");
- wheel.style.scrollSnapType="none";wheel.scrollTop=sel[k]*ITEM;
- requestAnimationFrame(()=>{wheel.style.scrollSnapType="";});
+ wheel.scrollTop=sel[k]*ITEM;
  mark();render();
 }
 const card=$("wcard");let ct=0,userMove=false;
 function setCol(c){card.classList.toggle("col",c);$("wbar").setAttribute("aria-expanded",String(!c))}
-let down=false,delay=140,lastTouch=0;
-function arm(){clearTimeout(ct);if(userMove&&!down)ct=setTimeout(()=>{setCol(true);userMove=false},delay)}
+let down=false,delay=140,lastTouch=0,gesture=null;const MIN=8;
+function arm(){clearTimeout(ct);if(userMove&&!down)ct=setTimeout(settle,delay)}
+function settle(){let i=Math.round(wheel.scrollTop/ITEM);
+ if(gesture){const d=wheel.scrollTop-gesture.top;if(i===gesture.idx&&Math.abs(d)>=MIN)i=gesture.idx+(d>0?1:-1)}
+ i=Math.max(0,Math.min(list.length-1,i));gesture=null;sel[cur]=i;wheel.scrollTop=i*ITEM;mark();render();setCol(true);userMove=false}
 function hold(e){userMove=true;clearTimeout(ct);delay=(e&&(e.type==="wheel"||e.type==="keydown"))?450:140}
-function press(e){if(e.type==="touchstart")lastTouch=Date.now();else if(Date.now()-lastTouch<800)return;down=true;hold(e)}
+function press(e){if(e.type==="touchstart"){lastTouch=Date.now();gesture={top:wheel.scrollTop,idx:Math.round(wheel.scrollTop/ITEM)}}else if(Date.now()-lastTouch<800)return;down=true;hold(e)}
 function lift(e){if(e.touches&&e.touches.length)return;down=false;arm()}
 wheel.addEventListener("touchstart",press,{passive:true});
 wheel.addEventListener("mousedown",press);
